@@ -1,0 +1,35 @@
+App\Modules\User\Domain\User:
+  attributes:
+    id:
+      groups: [ 'user', 'auth-token', 'work-entity' ]
+    email:
+      groups: [ 'user', 'auth-token' ]
+    name:
+      groups: [ 'user', 'auth-token', 'work-entity' ]
+    displayName:
+      serialized_name: display_name
+      groups: [ 'user', 'auth-token', 'work-entity' ]
+    roles:
+      groups: [ 'user', 'auth-token' ]
+    role:
+      groups: [ 'user', 'auth-token' ]
+    createdAt:
+      serialized_name: created_at
+      groups: [ 'user' ]
+    updatedAt:
+      serialized_name: updated_at
+      groups: [ 'user' ]
+    deletedAt:
+      serialized_name: deleted_at
+      groups: [ 'user' ]
+    softDeleted:
+      serialized_name: deleted
+      groups: [ 'user' ]
+    workEntitiesCount:
+      serialized_name: work_entities_count
+      groups: [ 'user' ]
+    authTokens:
+      serialized_name: auth_tokens
+      groups: [ 'user' ]
+    userIdentifier:
+      ignore: true

@@ -1,0 +1,13 @@
+App\Modules\User\Application\Common\CreateUser\CreateUserRequest:
+  properties:
+    email:
+      - Email:
+          message: The email {{ value }} is not a valid email.
+      - NotBlank: ~
+    password:
+      - NotBlank: ~
+    passwordConfirmation:
+      - NotBlank: ~
+      - EqualTo:
+          propertyPath: password
+          message: 'Passwords do not match.'

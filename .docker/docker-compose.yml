@@ -1,0 +1,86 @@
+services:
+  db:
+    container_name: ses_db
+    image: mysql:latest
+    # command: --default-authentication-plugin=mysql_native_password
+    # TODO: how to use it?
+    # command: --default-authentication-plugin=caching_sha2_password
+    volumes:
+      - "db_app:/var/lib/mysql"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - 3306:3306
+    networks:
+      - sesame_app
+  php:
+    container_name: ses_php
+    build:
+      context: ./php
+      args:
+        TIMEZONE: ${TIMEZONE}
+    depends_on:
+      db:
+        condition: service_started
+    command: /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+    volumes:
+      - ../:/var/www/symfony:cached
+      - symfony_app_var:/var/www/symfony/var
+      - symfony_app_vendor:/var/www/symfony/vendor
+      - ../vendor:/var/www/symfony/vendor
+      - ../var:/var/www/symfony/var
+    networks:
+      - sesame_app
+  nginx:
+    container_name: ses_web
+    build:
+      context: ./nginx
+    depends_on:
+      php:
+        condition: service_started
+    volumes:
+      - ../:/var/www/symfony:cached
+      - symfony_app_var:/var/www/symfony/var
+      - symfony_app_vendor:/var/www/symfony/vendor
+    ports:
+      - 80:80
+    networks:
+      - sesame_app
+    env_file:
+      - .env.nginx
+  mercure-hub:
+    container_name: ses-mercure-hub
+    # TODO: We are using previous version because the latest one is broken at the moment of this writing.
+    image: dunglas/mercure:v0.16.0
+    # image: dunglas/mercure:latest
+    restart: unless-stopped
+    environment:
+      # Uncomment the following line to disable HTTPS,
+      SERVER_NAME: ':3000'
+      MERCURE_PUBLISHER_JWT_KEY: ${MERCURE_JWT_SECRET}
+      MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_JWT_SECRET}
+      # Set the URL of your Symfony project (without trailing slash!) as value of the cors_origins directive
+      MERCURE_EXTRA_DIRECTIVES: |-
+        cors_origins *
+        publish_origins *
+    command: /usr/bin/caddy run --config /etc/caddy/Caddyfile.dev
+    ports:
+      - "3000:3000"
+    networks:
+      - sesame_app
+    volumes:
+      - mercure_data:/data
+      - mercure_config:/config
+volumes:
+  symfony_app_var:
+  symfony_app_vendor:
+  db_app:
+  mercure_data:
+  mercure_config:
+
+networks:
+  sesame_app:
+

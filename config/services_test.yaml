@@ -1,0 +1,29 @@
+services:
+  Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher:
+    arguments: [ '@Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface' ]
+    public: true
+  Lexik\Bundle\JWTAuthenticationBundle\Services\JWTManager:
+    arguments: [ '@Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface', '@Symfony\Contracts\EventDispatcher\EventDispatcherInterface' ]
+    public: true
+  #   App\Modules\User\Application\Common\CreateUser\CreateUserUseCase:
+  #     arguments: [ '@App\Modules\User\Domain\Contract\UserServiceInterface' ]
+  #     public: true
+  #   App\Modules\User\Application\AuthUser\UpdateUser\UpdateUserUseCase:
+  #     arguments: [ '@App\Modules\User\Domain\Contract\UserServiceInterface' ]
+  #     public: true
+  #   App\Modules\User\Application\AuthUser\ChangePassword\ChangePasswordUseCase:
+  #     arguments: [ '@App\Modules\User\Domain\Contract\AuthUserServiceInterface', '@Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher' ]
+  #     public: true
+  #   App\Modules\User\Application\Admin\SoftDeleteUser\SoftDeleteUserUseCase:
+  #     arguments: [ '@App\Modules\User\Domain\Contract\UserServiceInterface', '@App\Modules\Shared\Domain\Event\DomainEventPublisherInterface' ]
+  #     public: true
+  #   App\Modules\User\Application\Admin\ForceDeleteUser\ForceDeleteUserUseCase:
+  #     arguments: [ '@App\Modules\User\Domain\Contract\UserServiceInterface' ]
+  #     public: true
+  #   App\Modules\User\Application\Admin\UserList\UserListUseCase:
+  #     arguments: [ '@App\Modules\User\Domain\Contract\UserServiceInterface' ]
+  #     public: true
+
+  _defaults:
+    public: true
+

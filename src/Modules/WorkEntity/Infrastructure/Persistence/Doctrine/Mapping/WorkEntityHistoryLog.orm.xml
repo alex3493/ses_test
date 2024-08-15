@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping
+                          https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+
+    <entity name="App\Modules\WorkEntity\Domain\WorkEntityHistoryLog" table="work_entity_history_log"
+            repository-class="App\Modules\WorkEntity\Infrastructure\Persistence\Doctrine\WorkEntityHistoryLogRepository">
+        <id name="id" type="guid" column="id">
+            <generator strategy="NONE"/>
+        </id>
+
+        <many-to-one field="workEntity" target-entity="App\Modules\WorkEntity\Domain\WorkEntity">
+            <join-column name="work_entity_id" nullable="true" referenced-column-name="id" on-delete="SET NULL"/>
+        </many-to-one>
+
+        <field name="snapshot" column="snapshot" type="object"/>
+
+        <field name="action" column="action"/>
+
+        <field name="createdAt" type="datetime" column="created"/>
+
+    </entity>
+
+</doctrine-mapping>

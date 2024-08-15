@@ -1,0 +1,24 @@
+App\Modules\WorkEntity\Domain\WorkEntity:
+  attributes:
+    id:
+      groups: [ 'work-entity' ]
+    startDate:
+      groups: [ 'work-entity' ]
+    endDate:
+      groups: [ 'work-entity' ]
+    createdAt:
+      serialized_name: created_at
+      groups: [ 'work-entity' ]
+    updatedAt:
+      serialized_name: updated_at
+      groups: [ 'work-entity' ]
+    deletedAt:
+      serialized_name: deleted_at
+      groups: [ 'work-entity' ]
+    open:
+      groups: [ 'work-entity' ]
+    softDeleted:
+      serialized_name: deleted
+      groups: [ 'work-entity' ]
+    user:
+      groups: [ 'work-entity' ]

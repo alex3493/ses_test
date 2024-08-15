@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping
+                          https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+
+    <entity name="App\Modules\WorkEntity\Domain\WorkEntity" table="work_entity"
+            repository-class="App\Modules\WorkEntity\Infrastructure\Persistence\Doctrine\WorkEntityRepository">
+        <id name="id" type="guid" column="id">
+            <generator strategy="NONE"/>
+        </id>
+
+        <many-to-one field="user" target-entity="App\Modules\User\Domain\User" inversed-by="workEntities">
+            <join-column name="user_id" nullable="false" referenced-column-name="id" on-delete="CASCADE"/>
+        </many-to-one>
+
+        <field name="startDate" type="datetime" column="start_date"/>
+        <field name="endDate" type="datetime" column="end_date" nullable="true"/>
+
+        <field name="createdAt" type="datetime" column="created"/>
+        <field name="updatedAt" type="datetime" column="updated" nullable="true"/>
+        <field name="deletedAt" type="datetime" column="deleted" nullable="true"/>
+
+    </entity>
+
+</doctrine-mapping>
