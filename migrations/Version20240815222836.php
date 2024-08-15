@@ -14,7 +14,7 @@ final class Version20240815222836 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return '';
+        return 'Seed admin user';
     }
 
     public function up(Schema $schema): void
