@@ -80,6 +80,13 @@ Depending on the authentication mode all subsequent requests should use one of t
 - Admin can soft-delete any work entity.
 - Admin can force-delete any work entity (remove from DB).
 
+We do a simple validation to guarantee that the same user cannot have more than one open work entity and work entities
+never overlap. Only one action type (open or close) is allowed at each moment:
+
+- If a user has no work entities or the most recent work entity is closed (endDate not NULL), only open action is
+  allowed.
+- If the most recent work entity is open (endDate is NULL), only close action is allowed.
+
 We also maintain a history log of all changes in work entities. We store it in a dedicated DB table where each record
 contains the action (`open`, `close` or `delete`) and a snapshot of work entity state at the moment of each action.
 
@@ -237,7 +244,7 @@ Have a look at `\App\Modules\Shared\Infrastructure\EventListener\ExceptionListen
 **Note**: only exceptions raised after we get through the outer Symfony firewall defined in security.yaml (
 e.g. `- { path: ^/api/admin/, roles: [ ROLE_ADMIN ] }`) arrive to this listener.
 
-**Also note** that this catch-all listener with not work with exceptions raised in the code executed in background, e.g.
+**Also note** that this catch-all listener will not work with exceptions raised in the code executed in background, e.g.
 async command and event handlers. There we have to use logging and log monitoring tools.
 
 In exception listener we check that request `Accept` header is set to `application/json` (should always be the case for
