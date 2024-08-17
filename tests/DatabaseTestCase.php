@@ -54,10 +54,11 @@ class DatabaseTestCase extends WebTestCase
             throw new LogicException('Execution only in Test environment possible!');
         }
 
-        $platform = $this->getContainer()->get('doctrine')->getConnection()->getDatabasePlatform();
-        if ($platform instanceof SqlitePlatform) {
+        $connection = $this->getContainer()->get('doctrine')->getConnection();
+        if ($connection->getDatabasePlatform() instanceof SqlitePlatform) {
             // When testing against Sqlite database we must do special init.
             $this->initDatabase();
+            $connection->exec("PRAGMA foreign_keys = ON;");
         }
 
         $container = static::getContainer();
