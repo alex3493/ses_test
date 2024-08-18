@@ -21,7 +21,8 @@ class WorkEntityDeletedEventSubscriber
 
     public function __invoke(WorkEntityDeletedDomainEvent $event): void
     {
-        $command = new RecordWorkEntityHistoryLogCommand($event->workEntity(), WorkEntityActionEnum::DELETE);
+        $command = new RecordWorkEntityHistoryLogCommand($event->workEntity(), WorkEntityActionEnum::DELETE,
+            $event->occurredOn());
 
         $this->commandBus->dispatch($command);
     }

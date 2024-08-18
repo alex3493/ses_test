@@ -23,7 +23,6 @@ class UserSoftDeletedDomainEvent extends DomainEvent implements AsyncDomainEvent
         $this->user = $user;
     }
 
-
     public static function eventName(): string
     {
         return 'user.soft_deleted';

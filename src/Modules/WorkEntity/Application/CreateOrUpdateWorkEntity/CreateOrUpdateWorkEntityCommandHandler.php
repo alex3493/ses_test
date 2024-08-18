@@ -22,5 +22,4 @@ class CreateOrUpdateWorkEntityCommandHandler implements CommandHandler
 
         return $response;
     }
-
 }

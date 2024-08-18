@@ -26,9 +26,7 @@ class UserService implements UserServiceInterface
     private ValidatorInterface $validator;
 
     public function __construct(
-        UserRepository $repository,
-        UserPasswordHasherInterface $passwordHasher,
-        ValidatorInterface $validator,
+        UserRepository $repository, UserPasswordHasherInterface $passwordHasher, ValidatorInterface $validator,
     ) {
         $this->repository = $repository;
         $this->passwordHasher = $passwordHasher;
@@ -45,10 +43,7 @@ class UserService implements UserServiceInterface
      * @throws ValidationException
      */
     public function create(
-        string $email,
-        ?string $password,
-        ?string $name,
-        array $roles = []
+        string $email, ?string $password, ?string $name, array $roles = []
     ): User {
         // If no user roles provided we always add default user role.
         if (empty($roles)) {
@@ -183,11 +178,7 @@ class UserService implements UserServiceInterface
      * @throws QueryException
      */
     public function list(
-        int $numPage,
-        int $limit,
-        string $orderBy,
-        Order $orderType,
-        bool $withDeleted
+        int $numPage, int $limit, string $orderBy, Order $orderType, bool $withDeleted
     ): array {
         return $this->repository->list($numPage, $limit, $orderBy, $orderType, $withDeleted);
     }
@@ -223,7 +214,7 @@ class UserService implements UserServiceInterface
         }
 
         // Only update password if provided.
-        if (!empty($password)) {
+        if (! empty($password)) {
             $authUser = new AuthUser($user);
 
             $hashedPassword = $this->passwordHasher->hashPassword($authUser, $password);
@@ -259,5 +250,4 @@ class UserService implements UserServiceInterface
 
         return $user;
     }
-
 }

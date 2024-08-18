@@ -26,4 +26,9 @@ class WorkEntityHistoryLogRepository extends ServiceEntityRepository implements 
         $this->getEntityManager()->remove($workEntityHistoryLogEntry);
         $this->getEntityManager()->flush();
     }
+
+    public function clear(): void
+    {
+        $this->_em->clear();
+    }
 }

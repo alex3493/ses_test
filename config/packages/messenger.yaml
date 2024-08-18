@@ -21,6 +21,7 @@ framework:
       # Route your messages to the transports
       'App\Modules\Shared\Domain\Message\AsyncMessageInterface': async
       'App\Modules\Shared\Domain\Bus\Command\Command': sync
+      'App\Modules\Shared\Domain\Bus\Command\AsyncCommand': async
       'App\Modules\Shared\Domain\Bus\Query\Query': sync
       'App\Modules\Shared\Domain\Event\AsyncDomainEventInterface': async
 

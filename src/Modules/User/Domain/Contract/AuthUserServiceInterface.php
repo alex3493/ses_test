@@ -6,10 +6,7 @@ namespace App\Modules\User\Domain\Contract;
 interface AuthUserServiceInterface
 {
     public function register(
-        string $email,
-        string $password,
-        ?string $name,
-        ?string $deviceName = null
+        string $email, string $password, ?string $name, ?string $deviceName = null
     );
 
     public function login(string $email, string $password, ?string $deviceName = null);

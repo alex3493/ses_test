@@ -28,12 +28,7 @@ class WorkEntityQueryService implements WorkEntityQueryServiceInterface
      * @throws \Doctrine\ORM\Query\QueryException
      */
     public function listForUser(
-        string $userId,
-        int $numPage,
-        int $limit,
-        string $orderBy,
-        Order $orderType,
-        bool $withDeleted
+        string $userId, int $numPage, int $limit, string $orderBy, Order $orderType, bool $withDeleted
     ): array {
         return $this->repository->listForUser($userId, $numPage, $limit, $orderBy, $orderType, $withDeleted);
     }

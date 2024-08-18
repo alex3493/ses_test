@@ -28,7 +28,7 @@ class AccessTokenHandler implements AccessTokenHandlerInterface
     {
         /** @var \App\Modules\User\Domain\AuthToken $accessToken */
         $accessToken = $this->repository->findOneBy(['token' => $accessToken]);
-        if (null === $accessToken || !$accessToken->isValid()) {
+        if (null === $accessToken || ! $accessToken->isValid()) {
             throw new UnauthorizedDomainException('Invalid credentials');
         }
 

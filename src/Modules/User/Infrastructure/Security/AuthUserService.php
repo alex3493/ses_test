@@ -30,11 +30,8 @@ class AuthUserService implements AuthUserServiceInterface
     private LoggerInterface $logger;
 
     public function __construct(
-        UserServiceInterface $userService,
-        UserPasswordHasherInterface $passwordHasher,
-        AuthTokenServiceInterface $tokenService,
-        ValidatorInterface $validator,
-        LoggerInterface $logger
+        UserServiceInterface $userService, UserPasswordHasherInterface $passwordHasher,
+        AuthTokenServiceInterface $tokenService, ValidatorInterface $validator, LoggerInterface $logger
     ) {
         $this->userService = $userService;
         $this->passwordHasher = $passwordHasher;
@@ -53,10 +50,7 @@ class AuthUserService implements AuthUserServiceInterface
      * @throws UnprocessableEntityDomainException
      */
     public function register(
-        string $email,
-        string $password,
-        ?string $name,
-        ?string $deviceName = null
+        string $email, string $password, ?string $name, ?string $deviceName = null
     ): array {
         $user = User::create($email, $password, $name, ['ROLE_USER']);
 
@@ -97,7 +91,7 @@ class AuthUserService implements AuthUserServiceInterface
 
         $authUser = new AuthUser($user);
 
-        if (!$this->passwordHasher->isPasswordValid($authUser, $password)) {
+        if (! $this->passwordHasher->isPasswordValid($authUser, $password)) {
             throw new UnauthorizedDomainException('Invalid credentials');
         }
 
@@ -105,7 +99,7 @@ class AuthUserService implements AuthUserServiceInterface
 
         $existing = $this->tokenService->existing($user, $deviceName);
 
-        if (!is_null($existing)) {
+        if (! is_null($existing)) {
             $this->tokenService->delete($existing);
         }
 
@@ -181,7 +175,7 @@ class AuthUserService implements AuthUserServiceInterface
 
         $authUser = new AuthUser($user);
 
-        if (!$this->passwordHasher->isPasswordValid($authUser, $currentPassword)) {
+        if (! $this->passwordHasher->isPasswordValid($authUser, $currentPassword)) {
             throw new FormValidationException('Invalid credentials', [
                 [
                     'property' => 'currentPassword',
@@ -219,7 +213,7 @@ class AuthUserService implements AuthUserServiceInterface
 
         $authUser = new AuthUser($user);
 
-        if (!$this->passwordHasher->isPasswordValid($authUser, $password)) {
+        if (! $this->passwordHasher->isPasswordValid($authUser, $password)) {
             throw new FormValidationException('Invalid credentials', [
                 [
                     'property' => 'password',

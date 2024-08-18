@@ -5,5 +5,4 @@ namespace App\Modules\Shared\Domain\Contract;
 
 interface SoftDeleteAwareEntityInterface
 {
-
 }

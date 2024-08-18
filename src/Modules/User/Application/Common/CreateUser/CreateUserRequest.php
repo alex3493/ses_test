@@ -19,11 +19,7 @@ class CreateUserRequest extends ValidatedRequest
     public array $roles;
 
     public function __construct(
-        ValidatorInterface $validator,
-        string $email,
-        string $password,
-        string $passwordConfirmation,
-        ?string $name,
+        ValidatorInterface $validator, string $email, string $password, string $passwordConfirmation, ?string $name,
         array $roles = []
     ) {
         parent::__construct($validator);

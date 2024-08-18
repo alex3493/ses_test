@@ -37,13 +37,8 @@ class WorkEntity extends DomainEventAwareEntity implements SoftDeleteAwareEntity
      * @param \DateTime|null $deletedAt
      */
     public function __construct(
-        EntityId $id,
-        User $user,
-        \DateTime $startDate,
-        ?\DateTime $endDate,
-        \DateTime $createdAt,
-        ?\DateTime $updatedAt = null,
-        ?\DateTime $deletedAt = null
+        EntityId $id, User $user, \DateTime $startDate, ?\DateTime $endDate, \DateTime $createdAt,
+        ?\DateTime $updatedAt = null, ?\DateTime $deletedAt = null
     ) {
         $this->id = $id->getValue();
         $this->user = $user;
@@ -56,7 +51,7 @@ class WorkEntity extends DomainEventAwareEntity implements SoftDeleteAwareEntity
 
     public static function create(User $user, \DateTime $startDate): WorkEntity
     {
-        $workEntity = new self(EntityId::create(), $user, new \DateTime(), null, new \DateTime());
+        $workEntity = new self(EntityId::create(), $user, $startDate, null, new \DateTime());
         $workEntity->record(new WorkEntityOpenDomainEvent($workEntity));
 
         return $workEntity;
@@ -157,6 +152,6 @@ class WorkEntity extends DomainEventAwareEntity implements SoftDeleteAwareEntity
 
     public function isSoftDeleted(): bool
     {
-        return !is_null($this->deletedAt);
+        return ! is_null($this->deletedAt);
     }
 }

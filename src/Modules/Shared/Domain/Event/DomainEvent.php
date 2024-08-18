@@ -8,6 +8,7 @@ use App\Modules\Shared\Domain\ValueObject\EntityId;
 abstract class DomainEvent
 {
     private string $eventId;
+
     private \DateTime $occurredOn;
 
     public function __construct(?string $eventId = null, ?\DateTime $occurredOn = null)

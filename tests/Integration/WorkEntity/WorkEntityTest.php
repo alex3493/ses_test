@@ -12,12 +12,11 @@ use App\Modules\User\Domain\Event\UserSoftDeletedDomainEvent;
 use App\Modules\WorkEntity\Application\Admin\ForceDeleteWorkEntity\ForceDeleteWorkEntityCommand;
 use App\Modules\WorkEntity\Application\Admin\SoftDeleteWorkEntity\SoftDeleteWorkEntityCommand;
 use App\Modules\WorkEntity\Application\CreateOrUpdateWorkEntity\CreateOrUpdateWorkEntityCommand;
+use App\Modules\WorkEntity\Application\RecordWorkEntityHistoryLog\RecordWorkEntityHistoryLogCommand;
 use App\Modules\WorkEntity\Application\WorkEntityList\WorkEntityListQuery;
-use App\Modules\WorkEntity\Domain\Event\WorkEntityClosedDomainEvent;
-use App\Modules\WorkEntity\Domain\Event\WorkEntityDeletedDomainEvent;
-use App\Modules\WorkEntity\Domain\Event\WorkEntityOpenDomainEvent;
 use App\Modules\WorkEntity\Domain\WorkEntity;
 use App\Modules\WorkEntity\Domain\WorkEntityActionEnum;
+use App\Modules\WorkEntity\Domain\WorkEntityHistoryLog;
 use App\Tests\DatabaseTestCase;
 use App\Tests\Seeder\WorkEntitySeeder;
 
@@ -94,10 +93,16 @@ class WorkEntityTest extends DatabaseTestCase
         $this->transport('async')->queue()->assertCount(4);
 
         $messages = $this->transport('async')->queue()->messages();
-        $this->assertInstanceOf(WorkEntityOpenDomainEvent::class, $messages[0]);
+
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertEquals(WorkEntityActionEnum::OPEN, $messages[0]->action());
+
         $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
         $this->assertEquals('open', $messages[1]->getPayload()['action']);
-        $this->assertInstanceOf(WorkEntityClosedDomainEvent::class, $messages[2]);
+
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[2]);
+        $this->assertEquals(WorkEntityActionEnum::CLOSE, $messages[2]->action());
+
         $this->assertInstanceOf(MercureUpdateMessage::class, $messages[3]);
         $this->assertEquals('close', $messages[3]->getPayload()['action']);
 
@@ -136,7 +141,10 @@ class WorkEntityTest extends DatabaseTestCase
         $this->transport('async')->queue()->assertCount(2);
 
         $messages = $this->transport('async')->queue()->messages();
-        $this->assertInstanceOf(WorkEntityOpenDomainEvent::class, $messages[0]);
+
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertEquals(WorkEntityActionEnum::OPEN, $messages[0]->action());
+
         $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
         $this->assertEquals('open', $messages[1]->getPayload()['action']);
 
@@ -175,7 +183,10 @@ class WorkEntityTest extends DatabaseTestCase
         $this->transport('async')->queue()->assertCount(2);
 
         $messages = $this->transport('async')->queue()->messages();
-        $this->assertInstanceOf(WorkEntityClosedDomainEvent::class, $messages[0]);
+
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertEquals(WorkEntityActionEnum::CLOSE, $messages[0]->action());
+
         $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
         $this->assertEquals('close', $messages[1]->getPayload()['action']);
 
@@ -290,7 +301,10 @@ class WorkEntityTest extends DatabaseTestCase
         $this->transport('async')->queue()->assertCount(2);
 
         $messages = $this->transport('async')->queue()->messages();
-        $this->assertInstanceOf(WorkEntityDeletedDomainEvent::class, $messages[0]);
+
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertEquals(WorkEntityActionEnum::DELETE, $messages[0]->action());
+
         $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
         $this->assertEquals('delete', $messages[1]->getPayload()['action']);
 
@@ -316,7 +330,7 @@ class WorkEntityTest extends DatabaseTestCase
 
         $user = self::$userSeeder->seedUser()['user'];
         $workEntities = $seeder->seedWorkEntities($user, [
-            'count' => 5,
+            'count' => 2,
         ]);
 
         $command = new ForceDeleteWorkEntityCommand($workEntities[0]->getId());
@@ -329,17 +343,30 @@ class WorkEntityTest extends DatabaseTestCase
 
         $this->getEntityManager()->getFilters()->disable('softDeleted');
 
-        $this->assertCount(4, $repository->findAll());
+        $this->assertCount(1, $repository->findAll());
 
-        // On force-delete we publish Mercure update message.
-        $this->transport('async')->queue()->assertCount(1);
-        $event = $this->transport('async')->queue()->first();
+        $this->transport('async')->queue()->assertCount(2);
 
-        $this->assertInstanceOf(MercureUpdateMessage::class, $event->getMessage());
-        $this->assertEquals('delete', $event->getMessage()->getPayload()['action']);
+        $messages = $this->transport('async')->queue()->messages();
 
-        $this->transport('async')->process(1);
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertEquals(WorkEntityActionEnum::FORCE_DELETE, $messages[0]->action());
+
+        $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
+        $this->assertEquals('force-delete', $messages[1]->getPayload()['action']);
+
+        $this->transport('async')->process(2);
         $this->transport('async')->queue()->assertEmpty();
         $this->transport('async')->rejected()->assertEmpty();
+
+        $workEntityHistoryLogRepository = $this->getRepository(WorkEntityHistoryLog::class);
+
+        $log = $workEntityHistoryLogRepository->findAll();
+
+        $this->assertEquals(WorkEntityActionEnum::FORCE_DELETE, $log[4]->getAction());
+        $this->assertNull($log[4]->getWorkEntity());
+
+        $this->assertNull($log[0]->getWorkEntity());
+        $this->assertNull($log[1]->getWorkEntity());
     }
 }

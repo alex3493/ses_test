@@ -71,7 +71,7 @@ class AbstractApiController extends AbstractController
     {
         $content = json_decode($request->getContent(), true);
 
-        if (!$content && !empty($mandatory)) {
+        if (! $content && ! empty($mandatory)) {
             throw new BadRequestDomainException('Request content is empty or not valid');
         }
 
@@ -91,8 +91,8 @@ class AbstractApiController extends AbstractController
 
         if ($mandatory) {
             foreach ($mandatory as $key) {
-                if (!isset($data[$key])) {
-                    throw new BadRequestDomainException('Mandatory key ' . $key . ' is missing payload');
+                if (! isset($data[$key])) {
+                    throw new BadRequestDomainException('Mandatory key '.$key.' is missing payload');
                 }
             }
         }
@@ -131,8 +131,8 @@ class AbstractApiController extends AbstractController
 
         if ($mandatory) {
             foreach ($mandatory as $key) {
-                if (!isset($data[$key])) {
-                    throw new BadRequestDomainException('Mandatory key ' . $key . ' is missing in query');
+                if (! isset($data[$key])) {
+                    throw new BadRequestDomainException('Mandatory key '.$key.' is missing in query');
                 }
             }
         }

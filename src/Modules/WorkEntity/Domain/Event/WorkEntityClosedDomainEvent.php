@@ -3,11 +3,10 @@ declare(strict_types=1);
 
 namespace App\Modules\WorkEntity\Domain\Event;
 
-use App\Modules\Shared\Domain\Event\AsyncDomainEventInterface;
 use App\Modules\Shared\Domain\Event\DomainEvent;
 use App\Modules\WorkEntity\Domain\WorkEntity;
 
-class WorkEntityClosedDomainEvent extends DomainEvent implements AsyncDomainEventInterface
+class WorkEntityClosedDomainEvent extends DomainEvent
 {
     private WorkEntity $workEntity;
 

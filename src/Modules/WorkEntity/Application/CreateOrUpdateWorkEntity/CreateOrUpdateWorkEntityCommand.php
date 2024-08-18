@@ -31,6 +31,4 @@ class CreateOrUpdateWorkEntityCommand implements Command
     {
         return $this->action;
     }
-
-
 }

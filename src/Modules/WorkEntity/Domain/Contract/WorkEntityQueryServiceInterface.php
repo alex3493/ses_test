@@ -9,14 +9,8 @@ use Doctrine\Common\Collections\Order;
 interface WorkEntityQueryServiceInterface
 {
     public function listForUser(
-        string $userId,
-        int $numPage,
-        int $limit,
-        string $orderBy,
-        Order $orderType,
-        bool $withDeleted
+        string $userId, int $numPage, int $limit, string $orderBy, Order $orderType, bool $withDeleted
     ): array;
 
     public function findById(string $id): ?WorkEntity;
-
 }

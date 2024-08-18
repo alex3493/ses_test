@@ -49,10 +49,7 @@ class UserRepository extends ServiceEntityRepository
      * @throws QueryException
      */
     public function list(
-        int $numPage,
-        int $limit,
-        string $orderBy = 'name',
-        Order $orderType = Order::Ascending,
+        int $numPage, int $limit, string $orderBy = 'name', Order $orderType = Order::Ascending,
         bool $withDeleted = false
     ): array {
         $qb = $this->createQueryBuilder('u');

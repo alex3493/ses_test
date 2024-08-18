@@ -5,8 +5,7 @@ namespace App\Tests\Functional;
 
 use App\Modules\User\Domain\Event\UserSoftDeletedDomainEvent;
 use App\Modules\User\Domain\User;
-use App\Modules\WorkEntity\Domain\Event\WorkEntityDeletedDomainEvent;
-use App\Modules\WorkEntity\Domain\WorkEntity;
+use App\Modules\WorkEntity\Application\RecordWorkEntityHistoryLog\RecordWorkEntityHistoryLogCommand;
 use App\Modules\WorkEntity\Domain\WorkEntityActionEnum;
 use App\Modules\WorkEntity\Domain\WorkEntityHistoryLog;
 use App\Tests\DatabaseTestCase;
@@ -25,8 +24,8 @@ class AdminTest extends DatabaseTestCase
 
         for ($i = 0; $i < 20; $i++) {
             $users[] = self::$userSeeder->seedUser([
-                'name' => 'User ' . $i,
-                'email' => 'user' . $i . '@example.com',
+                'name' => 'User '.$i,
+                'email' => 'user'.$i.'@example.com',
             ], [
                 ['name' => 'iPhone 15', 'expiresAfter' => null],
             ], false)['user'];
@@ -34,8 +33,8 @@ class AdminTest extends DatabaseTestCase
 
         for ($i = 20; $i < 30; $i++) {
             $users[] = self::$userSeeder->seedUser([
-                'name' => 'User ' . $i,
-                'email' => 'user' . $i . '@example.com',
+                'name' => 'User '.$i,
+                'email' => 'user'.$i.'@example.com',
                 'deleted' => true,
             ])['user'];
         }
@@ -43,10 +42,10 @@ class AdminTest extends DatabaseTestCase
         // Seed some work entities to test "work_entities_count" property in response.
         $workEntitySeeder = new WorkEntitySeeder($this->getEntityManager());
         $workEntitySeeder->seedWorkEntities($users[0], [
-            'count' => 10
+            'count' => 10,
         ]);
         $workEntitySeeder->seedWorkEntities($users[1], [
-            'count' => 15
+            'count' => 15,
         ]);
 
         $this->getEntityManager()->clear();
@@ -56,7 +55,7 @@ class AdminTest extends DatabaseTestCase
         $client = self::getReusableClient();
 
         $client->jsonRequest('GET', '/api/admin/users?page=1&limit=10&orderBy=name&orderType=asc', [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $response = json_decode($client->getResponse()->getContent());
@@ -96,7 +95,7 @@ class AdminTest extends DatabaseTestCase
             'password' => 'password',
             'name' => 'John Doe',
         ], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $response = json_decode($client->getResponse()->getContent());
@@ -123,7 +122,7 @@ class AdminTest extends DatabaseTestCase
             'name' => 'John Doe',
             'role' => 'ROLE_ADMIN',
         ], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $response = json_decode($client->getResponse()->getContent());
@@ -148,13 +147,13 @@ class AdminTest extends DatabaseTestCase
 
         $client = self::getReusableClient();
 
-        $client->jsonRequest('PATCH', '/api/admin/user/' . $testUser['user']->getId(), [
+        $client->jsonRequest('PATCH', '/api/admin/user/'.$testUser['user']->getId(), [
             'email' => 'modified@example.com',
             'password' => 'new_password',
             'name' => 'Jane Doe',
             'role' => 'ROLE_ADMIN',
         ], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $response = json_decode($client->getResponse()->getContent());
@@ -185,8 +184,8 @@ class AdminTest extends DatabaseTestCase
 
         $client = self::getReusableClient();
 
-        $client->jsonRequest('PATCH', '/api/admin/user/delete/' . $testUser['user']->getId(), [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+        $client->jsonRequest('PATCH', '/api/admin/user/delete/'.$testUser['user']->getId(), [], [
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $response = json_decode($client->getResponse()->getContent());
@@ -196,23 +195,25 @@ class AdminTest extends DatabaseTestCase
         $this->assertNotEmpty($response->user->deleted_at);
 
         $this->transport('async')->queue()->assertNotEmpty();
+        $this->transport('async')->queue()->assertCount(1);
 
         $event = $this->transport('async')->queue()->first();
 
         $this->assertInstanceOf(UserSoftDeletedDomainEvent::class, $event->getMessage());
 
         $this->transport('async')->process(1);
+        $this->transport('async')->rejected()->assertEmpty();
 
+        // We have added async command to messenger queue.
         $count = $this->transport('async')->queue()->count();
-
         $messages = $this->transport('async')->queue()->messages();
-
-        foreach ($messages as $message) {
-            $this->assertInstanceOf(WorkEntityDeletedDomainEvent::class, $message);
+        for ($i = 0; $i < $count; ++$i) {
+            $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[$i]);
         }
 
         $this->transport('async')->process($count);
         $this->transport('async')->queue()->assertEmpty();
+        $this->transport('async')->rejected()->assertEmpty();
 
         $workEntityHistoryLogRepository = $this->getRepository(WorkEntityHistoryLog::class);
 
@@ -224,7 +225,7 @@ class AdminTest extends DatabaseTestCase
         $this->assertCount(15, $log);
 
         // Log start: "open" and "close" actions.
-        for($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 10; $i++) {
             $expectedAction = $i % 2 == 0 ? WorkEntityActionEnum::OPEN : WorkEntityActionEnum::CLOSE;
             $this->assertEquals($expectedAction, $log[$i]->getAction());
         }
@@ -248,8 +249,8 @@ class AdminTest extends DatabaseTestCase
 
         $client = self::getReusableClient();
 
-        $client->jsonRequest('DELETE', '/api/admin/user/delete/' . $testUser['user']->getId(), [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+        $client->jsonRequest('DELETE', '/api/admin/user/delete/'.$testUser['user']->getId(), [], [
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $response = json_decode($client->getResponse()->getContent());
@@ -265,6 +266,5 @@ class AdminTest extends DatabaseTestCase
 
         $users = $userRepository->findAll();
         $this->assertCount(1, $users);
-
     }
 }

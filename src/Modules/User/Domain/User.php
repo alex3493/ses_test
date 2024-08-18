@@ -45,14 +45,8 @@ class User extends DomainEventAwareEntity implements SoftDeleteAwareEntityInterf
     private ?\DateTime $deletedAt;
 
     public function __construct(
-        EntityId $id,
-        Email $email,
-        string $password,
-        ?string $name,
-        array $roles,
-        \DateTime $createdAt,
-        ?\DateTime $updatedAt = null,
-        ?\DateTime $deletedAt = null
+        EntityId $id, Email $email, string $password, ?string $name, array $roles, \DateTime $createdAt,
+        ?\DateTime $updatedAt = null, ?\DateTime $deletedAt = null
     ) {
         $this->id = $id->getValue();
         $this->email = $email->getValue();
@@ -76,10 +70,7 @@ class User extends DomainEventAwareEntity implements SoftDeleteAwareEntityInterf
      * @throws UnprocessableEntityDomainException
      */
     public static function create(
-        string $email,
-        string $password,
-        ?string $name,
-        array $roles = []
+        string $email, string $password, ?string $name, array $roles = []
     ): User {
         return new self(EntityId::create(), new Email($email), $password, $name, $roles, new \DateTime());
     }
@@ -261,6 +252,7 @@ class User extends DomainEventAwareEntity implements SoftDeleteAwareEntityInterf
     public function setUpdatedAt(?\DateTime $updatedAt): User
     {
         $this->updatedAt = $updatedAt;
+
         return $this;
     }
 
@@ -272,12 +264,13 @@ class User extends DomainEventAwareEntity implements SoftDeleteAwareEntityInterf
     public function setDeletedAt(?\DateTime $deletedAt): User
     {
         $this->deletedAt = $deletedAt;
+
         return $this;
     }
 
     public function isSoftDeleted(): bool
     {
-        return !is_null($this->deletedAt);
+        return ! is_null($this->deletedAt);
     }
 
     public function getUserIdentifier(): string

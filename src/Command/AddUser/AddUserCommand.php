@@ -35,8 +35,7 @@ final class AddUserCommand extends Command
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly UserPasswordHasherInterface $passwordHasher,
-        private readonly Validator $validator,
+        private readonly UserPasswordHasherInterface $passwordHasher, private readonly Validator $validator,
         private readonly UserRepository $users
     ) {
         parent::__construct();
@@ -47,10 +46,10 @@ final class AddUserCommand extends Command
         $this->setHelp($this->getCommandHelp())
             // commands can optionally define arguments and/or options (mandatory and optional)
             // see https://symfony.com/doc/current/components/console/console_arguments.html
-            ->addArgument('email', InputArgument::OPTIONAL, 'The email of the new user')
-            ->addArgument('password', InputArgument::OPTIONAL, 'The plain password of the new user')
-            ->addArgument('name', InputArgument::OPTIONAL, 'The name of the new user')
-            ->addOption('admin', null, InputOption::VALUE_NONE, 'If set, the user is created as an administrator');
+             ->addArgument('email', InputArgument::OPTIONAL, 'The email of the new user')
+             ->addArgument('password', InputArgument::OPTIONAL, 'The plain password of the new user')
+             ->addArgument('name', InputArgument::OPTIONAL, 'The name of the new user')
+             ->addOption('admin', null, InputOption::VALUE_NONE, 'If set, the user is created as an administrator');
     }
 
     /**
@@ -96,7 +95,7 @@ final class AddUserCommand extends Command
         $email = $input->getArgument('email');
 
         if (null !== $email) {
-            $this->io->text(' > <info>Email</info>: ' . $email);
+            $this->io->text(' > <info>Email</info>: '.$email);
         } else {
             $email = $this->io->ask('Email', null, $this->validator->validateEmail(...));
             $input->setArgument('email', $email);
@@ -107,7 +106,7 @@ final class AddUserCommand extends Command
         $password = $input->getArgument('password');
 
         if (null !== $password) {
-            $this->io->text(' > <info>Password</info>: ' . u('*')->repeat(u($password)->length()));
+            $this->io->text(' > <info>Password</info>: '.u('*')->repeat(u($password)->length()));
         } else {
             $password = $this->io->askHidden('Password (your type will be hidden)',
                 $this->validator->validatePassword(...));
@@ -119,7 +118,7 @@ final class AddUserCommand extends Command
         $name = $input->getArgument('name');
 
         if (null !== $name) {
-            $this->io->text(' > <info>Name</info>: ' . $name);
+            $this->io->text(' > <info>Name</info>: '.$name);
         } else {
             $name = $this->io->ask('Name', null, $this->validator->validateName(...));
             $input->setArgument('name', $name);

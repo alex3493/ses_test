@@ -9,13 +9,12 @@ use Doctrine\ORM\Query\Filter\SQLFilter;
 
 class SoftDeleteFilter extends SQLFilter
 {
-
     /**
      * @inheritDoc
      */
     public function addFilterConstraint(ClassMetadata $targetEntity, $targetTableAlias): string
     {
-        if (!in_array(SoftDeleteAwareEntityInterface::class,
+        if (! in_array(SoftDeleteAwareEntityInterface::class,
             $targetEntity->getReflectionClass()->getInterfaceNames())) {
             return '';
         }

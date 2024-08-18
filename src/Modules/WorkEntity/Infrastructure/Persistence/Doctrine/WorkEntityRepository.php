@@ -45,11 +45,7 @@ class WorkEntityRepository extends ServiceEntityRepository
      * @throws QueryException
      */
     public function listForUser(
-        string $userId,
-        int $numPage,
-        int $limit,
-        string $orderBy = 'startDate',
-        Order $orderType = Order::Descending,
+        string $userId, int $numPage, int $limit, string $orderBy = 'startDate', Order $orderType = Order::Descending,
         bool $withDeleted = false
     ): array {
         $qb = $this->createQueryBuilder('w');
@@ -130,8 +126,8 @@ class WorkEntityRepository extends ServiceEntityRepository
         $batchSize = 20;
         $i = 0;
         $domainEvents = [];
-        $q = $this->_em->createQuery('SELECT w from App\Modules\WorkEntity\Domain\WorkEntity w WHERE w.user = :userId ORDER BY w.startDate DESC')->setParameter('userId',
-            $userId);
+        $q = $this->_em->createQuery('SELECT w from App\Modules\WorkEntity\Domain\WorkEntity w WHERE w.user = :userId ORDER BY w.startDate DESC')
+                       ->setParameter('userId', $userId);
         foreach ($q->toIterable() as $workEntity) {
             /** @var WorkEntity $workEntity */
             $workEntity->delete();
@@ -143,7 +139,6 @@ class WorkEntityRepository extends ServiceEntityRepository
                 $this->publisher->publish($domainEvents);
                 $domainEvents = [];
             }
-
         }
         $this->_em->flush();
         $this->publisher->publish($domainEvents);

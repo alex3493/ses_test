@@ -19,31 +19,32 @@ class WorkEntityHistoryLog
 
     /**
      * @param EntityId $id
-     * @param WorkEntity $workEntity
+     * @param \App\Modules\WorkEntity\Domain\WorkEntity|null $workEntity
      * @param WorkEntityActionEnum $action
+     * @param \App\Modules\WorkEntity\Domain\WorkEntity $snapshot
      * @param \DateTime $createdAt
      */
     public function __construct(
-        EntityId $id,
-        WorkEntity $workEntity,
-        WorkEntityActionEnum $action,
-        \DateTime $createdAt
+        EntityId $id, ?WorkEntity $workEntity, WorkEntityActionEnum $action, WorkEntity $snapshot, \DateTime $createdAt
     ) {
         $this->id = $id->getValue();
         $this->workEntity = $workEntity;
         $this->action = $action;
+        $this->snapshot = $snapshot;
         $this->createdAt = $createdAt;
-        $this->snapshot = $workEntity;
     }
 
     /**
-     * @param WorkEntity $workEntity
+     * @param \App\Modules\WorkEntity\Domain\WorkEntity|null $workEntity
      * @param WorkEntityActionEnum $action
+     * @param \App\Modules\WorkEntity\Domain\WorkEntity $snapshot
+     * @param \DateTime $createdAt
      * @return self
      */
-    public static function create(WorkEntity $workEntity, WorkEntityActionEnum $action): self
-    {
-        return new self(EntityId::create(), $workEntity, $action, new \DateTime());
+    public static function create(
+        ?WorkEntity $workEntity, WorkEntityActionEnum $action, WorkEntity $snapshot, \DateTime $createdAt
+    ): self {
+        return new self(EntityId::create(), $workEntity, $action, $snapshot, $createdAt);
     }
 
     /**
@@ -86,7 +87,7 @@ class WorkEntityHistoryLog
     }
 
     /**
-     * @return string
+     * @return \App\Modules\WorkEntity\Domain\WorkEntity
      */
     public function getSnapshot(): WorkEntity
     {

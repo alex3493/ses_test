@@ -14,9 +14,7 @@ trait PaginatedRepositoryTrait
     {
         $paginator = new Paginator($query);
 
-        $paginator->getQuery()
-            ->setFirstResult($limit * ($page - 1))
-            ->setMaxResults($limit);
+        $paginator->getQuery()->setFirstResult($limit * ($page - 1))->setMaxResults($limit);
 
         return $paginator;
     }
@@ -39,7 +37,7 @@ trait PaginatedRepositoryTrait
 
     public function getTotalPagesFromResult($result, $page = 0, $limit = 0): int
     {
-        if (!$page || !$limit) {
+        if (! $page || ! $limit) {
             return 1;
         }
         $total = $this->getTotalItemsFromResult($result);
@@ -64,12 +62,9 @@ trait PaginatedRepositoryTrait
      * @return void
      */
     protected function addSelectedOrder(
-        Criteria $criteria,
-        string $orderBy,
-        Order $orderType,
-        array $orderByAccepted
+        Criteria $criteria, string $orderBy, Order $orderType, array $orderByAccepted
     ): void {
-        if (!array_key_exists($orderBy, $orderByAccepted)) {
+        if (! array_key_exists($orderBy, $orderByAccepted)) {
             return;
         }
 
