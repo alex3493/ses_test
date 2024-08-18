@@ -24,12 +24,7 @@ class AuthToken
     private ?DateTime $expiresAt;
 
     public function __construct(
-        EntityId $id,
-        User $user,
-        string $token,
-        string $name,
-        DateTime $createdAt,
-        ?DateTime $lastUsedAt,
+        EntityId $id, User $user, string $token, string $name, DateTime $createdAt, ?DateTime $lastUsedAt,
         ?DateTime $expiresAt
     ) {
         $this->id = $id->getValue();

@@ -8,8 +8,8 @@ use App\Modules\Shared\Domain\Bus\Contract\CommandResponse;
 interface CommandBus
 {
     /**
-     * @param Command $command
-     * @return CommandResponse|null
+     * @param \App\Modules\Shared\Domain\Bus\Command\Command|\App\Modules\Shared\Domain\Bus\Command\AsyncCommand $command
+     * @return \App\Modules\Shared\Domain\Bus\Contract\CommandResponse|null
      */
-    public function dispatch(Command $command): CommandResponse|null;
+    public function dispatch(Command|AsyncCommand $command): ?CommandResponse;
 }

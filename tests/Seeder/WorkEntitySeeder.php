@@ -57,13 +57,13 @@ class WorkEntitySeeder extends SeederBase
             // Create work entity history log records.
             // Each record should have "open" action and createdAt set from work entity startDate.
             $historyEntry = new WorkEntityHistoryLog(EntityId::create(), $workEntity, WorkEntityActionEnum::OPEN,
-                $workEntity->getStartDate());
+                $workEntity, $workEntity->getStartDate());
             $workEntityHistoryRepository->save($historyEntry);
 
             if (! $workEntity->isOpen()) {
                 // Closed records should refer to the same work entity and have createdAt set from work entity endDate.
                 $historyEntry = new WorkEntityHistoryLog(EntityId::create(), $workEntity, WorkEntityActionEnum::CLOSE,
-                    $workEntity->getEndDate());
+                    $workEntity, $workEntity->getEndDate());
                 $workEntityHistoryRepository->save($historyEntry);
             }
         }

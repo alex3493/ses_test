@@ -19,11 +19,7 @@ class RegisterAuthUserRequest extends ValidatedRequest
     public ?string $deviceName;
 
     public function __construct(
-        ValidatorInterface $validator,
-        string $email,
-        string $password,
-        string $passwordConfirmation,
-        ?string $name,
+        ValidatorInterface $validator, string $email, string $password, string $passwordConfirmation, ?string $name,
         ?string $deviceName = null
     ) {
         parent::__construct($validator);

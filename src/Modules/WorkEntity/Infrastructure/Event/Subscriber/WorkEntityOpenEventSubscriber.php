@@ -21,7 +21,8 @@ class WorkEntityOpenEventSubscriber
 
     public function __invoke(WorkEntityOpenDomainEvent $event): void
     {
-        $command = new RecordWorkEntityHistoryLogCommand($event->workEntity(), WorkEntityActionEnum::OPEN);
+        $command = new RecordWorkEntityHistoryLogCommand($event->workEntity(), WorkEntityActionEnum::OPEN,
+            $event->occurredOn());
 
         $this->commandBus->dispatch($command);
     }

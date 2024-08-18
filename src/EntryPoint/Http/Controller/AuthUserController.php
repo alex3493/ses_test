@@ -211,7 +211,7 @@ class AuthUserController extends AbstractApiController
         $userId = $this->ensureCurrentUserId();
 
         $jsonData = $this->getRequestData($request, [
-            'name'
+            'name',
         ]);
 
         $useCaseRequest = new UpdateUserRequest($userId, $jsonData['name']);

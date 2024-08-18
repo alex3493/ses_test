@@ -26,11 +26,7 @@ class UserListRequest implements RequestInterface
      * @param bool $withDeleted
      */
     public function __construct(
-        int $numPage = 1,
-        int $limit = 15,
-        string $orderBy = 'id',
-        string $orderType = 'ASC',
-        bool $withDeleted = false
+        int $numPage = 1, int $limit = 15, string $orderBy = 'id', string $orderType = 'ASC', bool $withDeleted = false
     ) {
         $this->numPage = $numPage;
         $this->limit = $limit;
@@ -38,5 +34,4 @@ class UserListRequest implements RequestInterface
         $this->orderType = strtoupper($orderType) == 'ASC' ? Order::Ascending : Order::Descending;
         $this->withDeleted = $withDeleted;
     }
-
 }

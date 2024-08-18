@@ -15,7 +15,7 @@ trait RelatedRepositoryTrait
      */
     public function getRelatedRepository($className): EntityRepository
     {
-        if (!isset($this->_em)) {
+        if (! isset($this->_em)) {
             throw new NotSupported('RelatedRepositoryTrait can only be used with EntityRepository class or its descendants');
         }
 

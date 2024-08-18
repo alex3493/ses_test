@@ -9,10 +9,7 @@ use Doctrine\Common\Collections\Order;
 interface UserServiceInterface
 {
     public function create(
-        string $email,
-        ?string $password,
-        ?string $name,
-        array $roles = []
+        string $email, ?string $password, ?string $name, array $roles = []
     ): User;
 
     public function update(string $id, ?string $name): User;
@@ -26,11 +23,7 @@ interface UserServiceInterface
     public function forceDelete(string $id): void;
 
     public function list(
-        int $numPage,
-        int $limit,
-        string $orderBy,
-        Order $orderType,
-        bool $withDeleted
+        int $numPage, int $limit, string $orderBy, Order $orderType, bool $withDeleted
     ): array;
 
     public function adminUpdate(string $id, string $email, ?string $name, ?string $password, array $roles): User;

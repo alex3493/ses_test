@@ -29,11 +29,7 @@ class WorkEntityListQuery implements Query
      * @param bool $withDeleted
      */
     public function __construct(
-        string $userId,
-        int $numPage,
-        int $limit,
-        string $orderBy = 'startDate',
-        string $orderType = 'DESC',
+        string $userId, int $numPage, int $limit, string $orderBy = 'startDate', string $orderType = 'DESC',
         bool $withDeleted = false
     ) {
         $this->userId = $userId;
@@ -73,6 +69,4 @@ class WorkEntityListQuery implements Query
     {
         return $this->withDeleted;
     }
-
-
 }

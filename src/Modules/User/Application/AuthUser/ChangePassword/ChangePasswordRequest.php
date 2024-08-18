@@ -17,10 +17,7 @@ class ChangePasswordRequest extends ValidatedRequest
     public string $passwordConfirmation;
 
     public function __construct(
-        ValidatorInterface $validator,
-        string $id,
-        string $currentPassword,
-        string $password,
+        ValidatorInterface $validator, string $id, string $currentPassword, string $password,
         string $passwordConfirmation
     ) {
         parent::__construct($validator);

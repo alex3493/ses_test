@@ -19,12 +19,7 @@ class AdminUpdateUserRequest extends ValidatedRequest
     public array $roles;
 
     public function __construct(
-        ValidatorInterface $validator,
-        string $id,
-        string $email,
-        string $password,
-        ?string $name,
-        array $roles = []
+        ValidatorInterface $validator, string $id, string $email, string $password, ?string $name, array $roles = []
     ) {
         parent::__construct($validator);
 

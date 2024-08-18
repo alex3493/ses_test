@@ -21,7 +21,8 @@ class WorkEntityCloseEventSubscriber
 
     public function __invoke(WorkEntityClosedDomainEvent $event): void
     {
-        $command = new RecordWorkEntityHistoryLogCommand($event->workEntity(), WorkEntityActionEnum::CLOSE);
+        $command = new RecordWorkEntityHistoryLogCommand($event->workEntity(), WorkEntityActionEnum::CLOSE,
+            $event->occurredOn());
 
         $this->commandBus->dispatch($command);
     }

@@ -9,7 +9,7 @@ use App\Modules\Shared\Domain\Exception\UnprocessableEntityDomainException;
 use App\Modules\Shared\Domain\Message\MercureUpdateMessage;
 use App\Modules\User\Domain\Contract\UserServiceInterface;
 use App\Modules\WorkEntity\Domain\Contract\WorkEntityCommandServiceInterface;
-use App\Modules\WorkEntity\Domain\Event\WorkEntityDeletedDomainEvent;
+use App\Modules\WorkEntity\Domain\Event\WorkEntityForceDeletedDomainEvent;
 use App\Modules\WorkEntity\Domain\WorkEntity;
 use App\Modules\WorkEntity\Domain\WorkEntityActionEnum;
 use App\Modules\WorkEntity\Infrastructure\Persistence\Doctrine\WorkEntityRepository;
@@ -26,9 +26,7 @@ class WorkEntityCommandService implements WorkEntityCommandServiceInterface
     private MessageBusInterface $bus;
 
     public function __construct(
-        WorkEntityRepository $repository,
-        UserServiceInterface $userService,
-        DomainEventPublisherInterface $publisher,
+        WorkEntityRepository $repository, UserServiceInterface $userService, DomainEventPublisherInterface $publisher,
         MessageBusInterface $bus
     ) {
         $this->repository = $repository;
@@ -59,7 +57,7 @@ class WorkEntityCommandService implements WorkEntityCommandServiceInterface
     {
         $latestWorkEntity = $this->repository->getLatestWorkEntityForUser($userId);
 
-        $alreadyOpen = !is_null($latestWorkEntity) && $latestWorkEntity->isOpen();
+        $alreadyOpen = ! is_null($latestWorkEntity) && $latestWorkEntity->isOpen();
 
         $user = $this->userService->findById($userId);
 
@@ -82,7 +80,7 @@ class WorkEntityCommandService implements WorkEntityCommandServiceInterface
             return $workEntity;
         } else {
             // Close action.
-            if (is_null($latestWorkEntity) || !$latestWorkEntity->isOpen()) {
+            if (is_null($latestWorkEntity) || ! $latestWorkEntity->isOpen()) {
                 throw new UnprocessableEntityDomainException('Cannot close work entity - no open work entity found');
             }
             $latestWorkEntity->close();
@@ -113,9 +111,13 @@ class WorkEntityCommandService implements WorkEntityCommandServiceInterface
             throw new NotFoundDomainException('Work entity not found');
         }
 
+        $workEntity->record(new WorkEntityForceDeletedDomainEvent($workEntity));
+
         $this->repository->delete($workEntity);
 
-        $this->publishMercureMessage($workEntity, WorkEntityActionEnum::DELETE);
+        $this->publisher->publish($workEntity->pullDomainEvents());
+
+        $this->publishMercureMessage($workEntity, WorkEntityActionEnum::FORCE_DELETE);
     }
 
     /**

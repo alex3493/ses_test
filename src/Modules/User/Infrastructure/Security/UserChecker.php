@@ -15,7 +15,7 @@ class UserChecker implements UserCheckerInterface
 
     public function checkPostAuth(UserInterface $user): void
     {
-        if (!$user instanceof AuthUser) {
+        if (! $user instanceof AuthUser) {
             return;
         }
 

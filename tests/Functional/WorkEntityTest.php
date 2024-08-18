@@ -4,9 +4,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Modules\Shared\Domain\Message\MercureUpdateMessage;
-use App\Modules\WorkEntity\Domain\Event\WorkEntityClosedDomainEvent;
-use App\Modules\WorkEntity\Domain\Event\WorkEntityDeletedDomainEvent;
-use App\Modules\WorkEntity\Domain\Event\WorkEntityOpenDomainEvent;
+use App\Modules\WorkEntity\Application\RecordWorkEntityHistoryLog\RecordWorkEntityHistoryLogCommand;
 use App\Modules\WorkEntity\Domain\WorkEntity;
 use App\Modules\WorkEntity\Domain\WorkEntityActionEnum;
 use App\Modules\WorkEntity\Domain\WorkEntityHistoryLog;
@@ -29,11 +27,11 @@ class WorkEntityTest extends DatabaseTestCase
 
         $workEntitySeeder->seedWorkEntities($user['user'], [
             'count' => 20,
-            'endDate' => false
+            'endDate' => false,
         ]);
 
         $client->jsonRequest('GET', '/api/web/work-entities?page=1&limit=10&orderBy=startDate&orderType=desc', [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $this->assertResponseIsSuccessful();
@@ -69,7 +67,7 @@ class WorkEntityTest extends DatabaseTestCase
         ]);
 
         $client->jsonRequest('POST', '/api/web/work-entity/open', [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $this->assertResponseIsSuccessful();
@@ -84,7 +82,10 @@ class WorkEntityTest extends DatabaseTestCase
 
         // Check that we have queued messages of correct class.
         $messages = $this->transport('async')->queue()->messages();
-        $this->assertInstanceOf(WorkEntityOpenDomainEvent::class, $messages[0]);
+
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertEquals(WorkEntityActionEnum::OPEN, $messages[0]->action());
+
         $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
         $this->assertEquals('open', $messages[1]->getPayload()['action']);
 
@@ -124,7 +125,7 @@ class WorkEntityTest extends DatabaseTestCase
         ]);
 
         $client->jsonRequest('PATCH', '/api/web/work-entity/close', [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $this->assertResponseIsSuccessful();
@@ -139,7 +140,10 @@ class WorkEntityTest extends DatabaseTestCase
 
         // Check that we have queued messages of correct class.
         $messages = $this->transport('async')->queue()->messages();
-        $this->assertInstanceOf(WorkEntityClosedDomainEvent::class, $messages[0]);
+
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertEquals(WorkEntityActionEnum::CLOSE, $messages[0]->action());
+
         $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
         $this->assertEquals('close', $messages[1]->getPayload()['action']);
 
@@ -177,7 +181,7 @@ class WorkEntityTest extends DatabaseTestCase
         ]);
 
         $client->jsonRequest('POST', '/api/web/work-entity/open', [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $this->assertResponseStatusCodeSame(422);
@@ -205,7 +209,7 @@ class WorkEntityTest extends DatabaseTestCase
         ]);
 
         $client->jsonRequest('PATCH', '/api/web/work-entity/close', [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $this->assertResponseStatusCodeSame(422);
@@ -234,8 +238,8 @@ class WorkEntityTest extends DatabaseTestCase
             'count' => 5,
         ]);
 
-        $client->jsonRequest('PATCH', '/api/admin/work-entity/delete/' . $workEntities[0]->getId(), [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+        $client->jsonRequest('PATCH', '/api/admin/work-entity/delete/'.$workEntities[0]->getId(), [], [
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $this->assertResponseIsSuccessful();
@@ -253,11 +257,10 @@ class WorkEntityTest extends DatabaseTestCase
 
         // Check that we have queued messages of correct class.
         $messages = $this->transport('async')->queue()->messages();
-        $this->assertInstanceOf(WorkEntityDeletedDomainEvent::class, $messages[0]);
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertEquals(WorkEntityActionEnum::DELETE, $messages[0]->action());
         $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
         $this->assertEquals('delete', $messages[1]->getPayload()['action']);
-
-        $this->assertTrue($messages[0]->workEntity()->isSoftDeleted());
 
         $this->transport('async')->process(2);
         $this->transport('async')->queue()->assertEmpty();
@@ -298,8 +301,8 @@ class WorkEntityTest extends DatabaseTestCase
             'count' => 5,
         ]);
 
-        $client->jsonRequest('DELETE', '/api/admin/work-entity/delete/' . $workEntities[0]->getId(), [], [
-            'HTTP_Authorization' => 'Bearer ' . $token,
+        $client->jsonRequest('DELETE', '/api/admin/work-entity/delete/'.$workEntities[0]->getId(), [], [
+            'HTTP_Authorization' => 'Bearer '.$token,
         ]);
 
         $this->assertResponseIsSuccessful();
@@ -318,12 +321,20 @@ class WorkEntityTest extends DatabaseTestCase
         $this->transport('async')->queue()->assertNotEmpty();
 
         // Check that we have queued the message of correct class.
-        $event = $this->transport('async')->queue()->first();
-        $this->assertInstanceOf(MercureUpdateMessage::class, $event->getMessage());
-        $this->assertEquals('delete', $event->getMessage()->getPayload()['action']);
+        $messages = $this->transport('async')->queue()->messages();
+        $this->assertInstanceOf(RecordWorkEntityHistoryLogCommand::class, $messages[0]);
+        $this->assertInstanceOf(MercureUpdateMessage::class, $messages[1]);
+        $this->assertEquals('force-delete', $messages[1]->getPayload()['action']);
 
-        $this->transport('async')->process(1);
+        $this->assertEquals(WorkEntityActionEnum::FORCE_DELETE, $messages[0]->action());
+
+        $this->transport('async')->process(2);
         $this->transport('async')->queue()->assertEmpty();
         $this->transport('async')->rejected()->assertEmpty();
+
+        $workEntityHistoryLogRepository = $this->getRepository(WorkEntityHistoryLog::class);
+
+        $log = $workEntityHistoryLogRepository->findAll();
+        $this->assertEquals(WorkEntityActionEnum::FORCE_DELETE, $log[10]->getAction());
     }
 }

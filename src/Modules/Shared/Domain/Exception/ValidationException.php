@@ -35,10 +35,10 @@ class ValidationException extends DomainException
             }
 
             // We group errors by context and property name.
-            if (isset($this->errors[$context . '::' . $violation->getPropertyPath()]['errors'])) {
-                $this->errors[$context . '::' . $violation->getPropertyPath()]['errors'][] = $violation->getMessage();
+            if (isset($this->errors[$context.'::'.$violation->getPropertyPath()]['errors'])) {
+                $this->errors[$context.'::'.$violation->getPropertyPath()]['errors'][] = $violation->getMessage();
             } else {
-                $this->errors[$context . '::' . $violation->getPropertyPath()] = [
+                $this->errors[$context.'::'.$violation->getPropertyPath()] = [
                     'property' => $violation->getPropertyPath(),
                     'errors' => [$violation->getMessage()],
                     'context' => $context,

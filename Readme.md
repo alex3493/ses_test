@@ -69,7 +69,7 @@ Depending on the authentication mode all subsequent requests should use one of t
 
 - Admin can create user.
 - Admin can edit all user data, including email and password.
-- Admin can soft-delete user.
+- Admin can soft-delete user. When a user is soft-deleted all related work entities are also soft-deleted.
 - Admin can force-delete user (remove from DB).
 
 **Work Entity actions**
@@ -191,6 +191,7 @@ messenger routing, e.g.:
       # Route your messages to the transports
       'App\Modules\Shared\Domain\Message\AsyncMessageInterface': async
       'App\Modules\Shared\Domain\Bus\Command\Command': sync
+      'App\Modules\Shared\Domain\Bus\Command\AsyncCommand': async
       'App\Modules\Shared\Domain\Bus\Query\Query': sync
       'App\Modules\Shared\Domain\Event\AsyncDomainEventInterface': async
 ```
@@ -210,12 +211,12 @@ However, there are important differences:
   and maintain.
 - Action command can be deferred (async). We can achieve the same effect with _use case_ approach running use case
   in background (async event). Using CQRS command pattern we can make the command **asynchronous itself**, so we can
-  avoid
-  extra layer of complexity.
+  avoid extra layer of complexity. We use this approach
+  in `\App\Modules\WorkEntity\Application\RecordWorkEntityHistoryLog\RecordWorkEntityHistoryLogCommand`
 - Messenger routing is flexible and doesn't require global settings, i.e. all commands should run async or vice versa.
   For simple commands and those that should produce a result (easy to consume in frontend) we are fine to run
   synchronously. For time-consuming commands we can make them async, just changing their interface and adding this
-  config to messenger routing (not implemented in this project).
+  config to messenger routing.
 
 ### Domain events
 
@@ -230,9 +231,11 @@ inject `\App\Modules\Shared\Domain\Event\DomainEventPublisherInterface` in all c
 See `\App\Modules\Shared\Infrastructure\Event\MessageBusDispatcherDomainEventPublisher` for implementation.
 
 Domain events are a sort of event bag, that the entity will carry travelling through classes during request cycle. We
-can
-record additional events at any moment and if we decide to publish them, `pullDomainEvents()` will get all recorded
+can record additional events at any moment and if we decide to publish them, `pullDomainEvents()` will get all recorded
 messages at once. Of course, if an exception is raised before we get to publish point, no events will be published.
+
+We support both synchronous and deferred domain events.
+See `\App\Modules\Shared\Domain\Event\AsyncDomainEventInterface`.
 
 ### Exceptions
 
@@ -280,7 +283,9 @@ We should add SwaggerUI container to out docker-compose. This tool is great for 
 requests (Postman on steroids). We have an example of working Open API docs in
 a [demo project](https://github.com/alex3493/greetings-api) I created a couple of months ago.
 
-### Leverage CQRS async commands
+### ~~Leverage CQRS async commands~~
+
+### _Update: this feature is already implemented._
 
 We have created a DB table where we store work entity history log adding new record every time a work entity is created,
 updated or deleted. See [domain events](#domain-events).

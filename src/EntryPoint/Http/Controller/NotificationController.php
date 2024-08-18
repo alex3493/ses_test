@@ -36,8 +36,7 @@ class NotificationController extends AbstractApiController
     #[Route('/web/mercure-update', name: 'web-mercure-update', methods: ['POST'])]
     #[Route('/app/mercure-update', name: 'app-mercure-update', methods: ['POST'])]
     public function testMercure(
-        Request $request,
-        MessageBusInterface $bus
+        Request $request, MessageBusInterface $bus
     ): JsonResponse {
         $jsonData = $this->getRequestData($request, [
             'topic',

@@ -19,7 +19,7 @@ class EntityId
 
     public static function create(): static
     {
-        return new static((string)Uuid::v7());
+        return new static((string) Uuid::v7());
     }
 
     /**
