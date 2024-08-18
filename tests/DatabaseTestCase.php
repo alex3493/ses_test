@@ -36,7 +36,7 @@ class DatabaseTestCase extends WebTestCase
 
         // For MySql testing database we have to reset database before each test.
         $platform = $kernel->getContainer()->get('doctrine')->getConnection()->getDatabasePlatform();
-        if (!$platform instanceof SqlitePlatform) {
+        if (! $platform instanceof SqlitePlatform) {
             static::populateDatabase();
         }
 
@@ -58,7 +58,7 @@ class DatabaseTestCase extends WebTestCase
         if ($connection->getDatabasePlatform() instanceof SqlitePlatform) {
             // When testing against Sqlite database we must do special init.
             $this->initDatabase();
-            $connection->exec("PRAGMA foreign_keys = ON;");
+            $connection->executeStatement("PRAGMA foreign_keys = ON;");
         }
 
         $container = static::getContainer();
