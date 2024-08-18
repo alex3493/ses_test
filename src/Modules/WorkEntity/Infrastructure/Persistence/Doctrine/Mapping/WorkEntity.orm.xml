@@ -21,6 +21,9 @@
         <field name="updatedAt" type="datetime" column="updated" nullable="true"/>
         <field name="deletedAt" type="datetime" column="deleted" nullable="true"/>
 
+        <lifecycle-callbacks>
+            <lifecycle-callback type="preUpdate" method="setUpdatedAtNow"/>
+        </lifecycle-callbacks>
     </entity>
 
 </doctrine-mapping>

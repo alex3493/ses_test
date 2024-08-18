@@ -85,9 +85,6 @@ class WorkEntityCommandService implements WorkEntityCommandServiceInterface
             }
             $latestWorkEntity->close();
 
-            // TODO: move to doctrine life-cycle hook.
-            $latestWorkEntity->setUpdatedAt(new \DateTime());
-
             $this->repository->save($latestWorkEntity);
 
             $this->publisher->publish($latestWorkEntity->pullDomainEvents());

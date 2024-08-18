@@ -79,6 +79,7 @@ class WorkEntityTest extends DatabaseTestCase
         $this->assertNotEmpty($id);
         $this->assertNotEmpty($response->workEntity->getStartDate());
         $this->assertEmpty($response->workEntity->getEndDate());
+        $this->assertEmpty($response->workEntity->getUpdatedAt());
 
         $command = new CreateOrUpdateWorkEntityCommand($user->getId(), WorkEntityActionEnum::CLOSE);
 

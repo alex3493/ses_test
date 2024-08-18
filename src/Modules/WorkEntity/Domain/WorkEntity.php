@@ -154,4 +154,9 @@ class WorkEntity extends DomainEventAwareEntity implements SoftDeleteAwareEntity
     {
         return ! is_null($this->deletedAt);
     }
+
+    public function setUpdatedAtNow(): void
+    {
+        $this->updatedAt = new \DateTime();
+    }
 }
