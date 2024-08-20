@@ -7,7 +7,7 @@ use App\Modules\Shared\Application\MessageResponse;
 use App\Modules\Shared\Domain\Bus\Command\CommandHandler;
 use App\Modules\WorkEntity\Domain\Contract\WorkEntityCommandServiceInterface;
 
-class ForceDeleteWorkHistoryCommandHandler implements CommandHandler
+class ForceDeleteWorkEntityCommandHandler implements CommandHandler
 {
     private WorkEntityCommandServiceInterface $service;
 
